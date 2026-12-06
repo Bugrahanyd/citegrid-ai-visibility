@@ -1,48 +1,61 @@
 # CiteGrid
 
-A web app that audits how visible a website is to AI search engines and AI agents (ChatGPT search, Perplexity, Google AI features, Claude) and generates a ready-to-deploy "Fix Kit" for the problems it finds.
-Node.js 24 with **zero npm dependencies**: built-in `node:sqlite`, `node:test`, `zlib` and `crypto` only. About 7.8k lines.
+**Checks whether AI assistants such as ChatGPT, Perplexity and Claude can find, read and quote a website, and generates the files needed to fix what is missing.**
 
-> Built with AI coding agents (Google Antigravity). / YZ kod ajanlarıyla (Google Antigravity) geliştirildi.
+> Built with AI coding agents (Google Antigravity) under my direction. / Benim yönlendirmemle YZ kod ajanlarıyla (Google Antigravity) geliştirildi.
 
-<!-- Ekran görüntüsü: rapor sayfası buraya. -->
+![CiteGrid audit report for nightweft.app: score 75/100 with a breakdown of six checks and a table of AI crawlers](docs/citegrid-report.webp)
+*Audit report for my own website, nightweft.app (local run). Left: the six scored areas. Right: which AI crawlers the site allows.*
 
 ## English
 
 ### What it does
-- **Audit** a URL (plus up to 4 important subpages on the same site) and score it on a deterministic, weighted 6-pillar model: AI crawler governance (20%), AI discovery manifests (20%), JSON-LD entity graph (20%), no-JS machine readability (15%), citation and answer extractability (15%), trust and freshness signals (10%). The score is CiteGrid's own technical-readiness score, not an official Google or OpenAI metric.
-- **robots.txt analysis** following RFC 9309 for major AI search and AI training crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot and others).
+- **Scores a website from 0 to 100** on how ready it is for AI search, across six weighted areas (crawler access, AI manifest files, structured data, readability without JavaScript, answer-friendly content, trust signals). It is CiteGrid's own technical score, not an official Google or OpenAI metric.
+- **Explains every point**: each check shows pass/miss and how many points it is worth, so the owner knows exactly what to change.
+- **Generates a "Fix Kit"**: a ZIP with corrected files (`robots.txt`, `llms.txt`, structured data and more) ready to upload to the site.
+- **Keeps watching**: scheduled re-checks with Slack/Discord alerts when the score drops, plus a command-line check that can stop a release if a site gets worse.
+- **Safe by design**: it refuses to fetch private or internal network addresses (SSRF protection), so it cannot be abused to reach servers it should not.
+
+![CiteGrid home page with a URL box and the "Run AI Visibility Audit" button](docs/citegrid-home.webp)
+
+**Tech:** Node.js 24 with **zero npm dependencies** (built-in `node:sqlite`, `node:test`, `zlib`, `crypto`), plain HTML/CSS/JS front end, Docker. Version 4.0.0, about 7.8k lines.
+
+### Run it
+```bash
+npm start        # http://127.0.0.1:3847  (no .env needed; safe defaults)
+npm test         # unit + integration tests (node:test)
+```
+Optional settings go in `.env` (copy `.env.example`). Deploy configs for Docker, Fly.io and Render are included.
+
+### Technical details
+- **robots.txt** is parsed following RFC 9309 for AI search and AI training crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot and others).
 - **AI manifests**: validates `/llms.txt`, `/llms-full.txt` and `/.well-known/agent.json`.
 - **Schema.org**: JSON-LD entity graph analysis with syntax error diagnostics.
-- **Fix Kit**: generates corrected files for the audited site and its detected stack, packed into a ZIP by a small built-in PKZIP writer.
-- **Monitoring**: scheduled re-checks with drift history and webhook alerts (Slack, Discord, custom JSON) when the score drops or a search bot gets blocked.
+- **Fix Kit ZIP** is written by a small built-in PKZIP writer (no zip library).
 - **CLI for CI pipelines**: `node cli/citegrid-check.mjs <url> --min-score 70 --fail-on-blocked-bot`.
-- **SaaS plumbing**: accounts and workspaces, plans and licensing, hosted checkout links, and webhook handling with raw-body HMAC verification for Lemon Squeezy, Polar and Stripe, plus a local sandbox mode.
-
-### Security
-Every outbound fetch goes through an SSRF guard: DNS is resolved first and private, loopback, link-local, CGNAT, multicast and cloud-metadata addresses are blocked, including after redirects; credentialed URLs are rejected; response size and time are capped.
-
-### Run
-```bash
-cp .env.example .env     # optional; safe defaults are used without it
-npm start                # http://127.0.0.1:3847
-npm test                 # unit + integration tests (node:test)
-npm run test:personas    # end-to-end stress scenarios
-```
-Deploy configs for Docker, Fly.io and Render are included.
+- **SaaS plumbing**: accounts and workspaces, plans and licensing, hosted checkout links, webhook handling with raw-body HMAC verification (Lemon Squeezy, Polar, Stripe) and a local sandbox mode.
+- **SSRF guard**: DNS is resolved first; private, loopback, link-local, CGNAT, multicast and cloud-metadata addresses are blocked, including after redirects; response size and time are capped.
+- `npm run test:personas` runs end-to-end stress scenarios.
 
 ### My role
 I set the product idea and scope, reviewed the reports against real websites (including my own projects), found calibration problems and decided what to fix. The code was generated and iterated with AI coding agents under my direction.
 
 ## Türkçe
 
-Bir sitenin yapay zekâ arama motorlarına ve YZ ajanlarına ne kadar görünür olduğunu denetleyen ve bulduğu sorunlar için yüklemeye hazır bir "Fix Kit" üreten web uygulaması. Node.js 24, hiç npm bağımlılığı yok.
+**Bir sitenin ChatGPT, Perplexity, Claude gibi yapay zekâ asistanları tarafından bulunup okunabildiğini ve kaynak gösterilebildiğini denetler; eksikleri gidermek için gereken dosyaları hazırlar.**
 
-- 6 başlıklı deterministik puan (resmî Google/OpenAI skoru değil, CiteGrid'in teknik hazırlık skoru).
-- RFC 9309'a uygun robots.txt analizi (GPTBot, ClaudeBot, PerplexityBot vb.), llms.txt ve agent.json denetimi, JSON-LD analizi.
-- Düzeltme dosyalarını ZIP olarak üretir, düzenli tarama ve webhook uyarısı, CI için komut satırı aracı.
-- SSRF koruması: özel ağ, loopback ve bulut metadata adreslerine istek atılmaz.
-- Ödeme sağlayıcısı webhook'ları HMAC imzasıyla doğrulanır.
+### Ne yapar
+- **Siteye 0-100 arası puan verir**: 6 başlık (YZ tarayıcılarına izin, YZ tanıtım dosyaları, yapılandırılmış veri, JavaScript'siz okunabilirlik, cevaba uygun içerik, güven işaretleri). Bu, CiteGrid'in kendi teknik puanıdır; resmî bir Google/OpenAI ölçüsü değildir.
+- **Her puanı açıklar**: her kontrol geçti/eksik ve kaç puan olduğunu gösterir; site sahibi neyi düzelteceğini görür.
+- **"Fix Kit" üretir**: düzeltilmiş dosyaları (`robots.txt`, `llms.txt`, yapılandırılmış veri vb.) siteye yüklemeye hazır ZIP olarak verir.
+- **İzlemeye devam eder**: düzenli tekrar tarama, puan düşünce Slack/Discord uyarısı; yayın hattında (CI) site kötüleşirse işi durduran komut satırı aracı.
+- **Güvenli**: özel/iç ağ adreslerine istek atmayı reddeder (SSRF koruması); araç başka sunuculara ulaşmak için kötüye kullanılamaz.
+
+**Teknoloji:** Node.js 24, **hiç npm bağımlılığı yok** (yerleşik `node:sqlite`, `node:test`, `zlib`, `crypto`), düz HTML/CSS/JS arayüz, Docker. Sürüm 4.0.0, yaklaşık 7.800 satır.
+
+**Çalıştırma:** `npm start` (adres: http://127.0.0.1:3847, `.env` gerekmez), testler: `npm test`.
+
+Yukarıdaki görüntü, kendi sitem nightweft.app için yerelde alınmış bir denetim raporudur.
 
 ### Benim rolüm
 Ürün fikrini ve kapsamını belirledim, raporları gerçek sitelerde (kendi projelerim dahil) kontrol edip kalibrasyon hatalarını buldum ve neyin düzeltileceğine karar verdim. Kod, benim yönlendirmemle YZ kod ajanlarıyla üretildi ve geliştirildi.
