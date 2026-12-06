@@ -5,7 +5,6 @@ Node.js 24 with **zero npm dependencies**: built-in `node:sqlite`, `node:test`, 
 
 > Built with AI coding agents (Google Antigravity). / YZ kod ajanlarıyla (Google Antigravity) geliştirildi.
 
-![Screenshot placeholder](docs/screenshot-1.png)
 <!-- Ekran görüntüsü: rapor sayfası buraya. -->
 
 ## English
