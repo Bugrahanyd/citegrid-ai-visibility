@@ -1,0 +1,16 @@
+{
+  "name": "citegrid",
+  "version": "4.0.0",
+  "description": "CiteGrid — Zero-cost AI Search & Agent Visibility Engine",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/unit.test.js tests/integration.test.js",
+    "test:personas": "node tests/persona-stress-test.mjs",
+    "cli": "node cli/citegrid-check.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
